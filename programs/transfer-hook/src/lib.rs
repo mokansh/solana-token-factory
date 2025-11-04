@@ -16,7 +16,7 @@ use spl_tlv_account_resolution::{
 };
 use spl_transfer_hook_interface::instruction::{ExecuteInstruction, TransferHookInstruction};
 
-declare_id!("HZMWLxckunJQuAQ6NGq2NHfUrKfBJTFnAjLTG5ycPAys");
+declare_id!("2psFjKzczghxXsuqgHsH6h47am9Dbiurg8vBWGT7oda5");
 
 #[error_code]
 pub enum TransferError {
@@ -28,7 +28,6 @@ pub enum TransferError {
 pub mod transfer_hook {
     use super::*;
 
-    // #[interface(spl_transfer_hook_interface::initialize_extra_account_meta_list)]
     pub fn initialize_extra_account_meta_list(
         ctx: Context<InitializeExtraAccountMetaList>,
     ) -> Result<()> {
@@ -44,8 +43,6 @@ pub mod transfer_hook {
         );
         Ok(())
     }
-
-    // #[interface(spl_transfer_hook_interface::execute)]
     pub fn transfer_hook(ctx: Context<TransferHook>, _amount: u64) -> Result<()> {
         // Fail this instruction if it is not called from within a transfer hook
         check_is_transferring(&ctx)?;
@@ -199,8 +196,3 @@ pub struct WhiteList {
     pub authority: Pubkey,
     pub white_list: Vec<Pubkey>,
 }
-
-// #[event]
-// pub struct AccountWhiteListed {
-//     pub added_account: Pubkey,
-// }

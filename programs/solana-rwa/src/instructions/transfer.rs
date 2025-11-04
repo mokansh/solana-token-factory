@@ -1,11 +1,5 @@
 use anchor_lang::prelude::*;
-use anchor_spl::{associated_token::AssociatedToken, token_2022::{Token2022, TransferChecked, spl_token_2022::{extension::transfer_hook, onchain::invoke_transfer_checked}, transfer_checked}, token_interface::TokenAccount};
-
-use spl_tlv_account_resolution::{
-    account::{self, ExtraAccountMeta}, seeds::Seed, state::ExtraAccountMetaList,
-};
-
-// use spl_transfer_hook_interface::{get_extra_account_metas_address};
+use anchor_spl::{associated_token::AssociatedToken, token_2022::{Token2022, spl_token_2022::{onchain::invoke_transfer_checked}}, token_interface::TokenAccount};
 
 pub fn _transfer(ctx: Context<TransferContext>, amount: u64, decimals: u8) -> Result<()> {
 

@@ -3,7 +3,7 @@ use anchor_lang::prelude::*;
 mod instructions;
 use instructions::*;
 
-declare_id!("9auTbgtF2PK1Z7vCtmrmjXprzCScAxVBZDCiJRRw97x");
+declare_id!("5yDKhoaBXnN1iXNPHwYL6HSHAMDja6HZNxKbfKLpUfcd");
 
 #[program]
 pub mod solana_rwa {
@@ -23,6 +23,16 @@ pub mod solana_rwa {
 
     pub fn transfer(ctx: Context<TransferContext>, amount: u64, decimals: u8) -> Result<()> {
         _transfer(ctx, amount, decimals)?;
+        Ok(())
+    }
+
+    pub fn initialize_whitelist(ctx: Context<InitializeWhiteListAccount>) -> Result<()> {
+        _initialize_white_list_authority(ctx)?;
+        Ok(())
+    }
+
+    pub fn add_to_whitelist(ctx: Context<AddToWhiteList>) -> Result<()> {
+        _add_to_whitelist(ctx)?;
         Ok(())
     }
 }

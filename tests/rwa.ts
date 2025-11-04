@@ -96,7 +96,7 @@
 //         wallet.publicKey,
 //         destinationTokenAccount,
 //         recipient.publicKey,
-//       s.publicKe  mint.publicKey,
+//         mint.publicKey,
 //         TOKEN_2022_PROGRAM_ID,
 //         ASSOCIATED_TOKEN_PROGRAM_ID,
 //       ),
@@ -124,20 +124,20 @@
 //     console.log('Transaction Signature:', txSig);
 //   });
 
-//   // it('Add account to white list', async () => {
-//   //   const addAccountToWhiteListInstruction = await hookProgram.methods
-//   //     .addToWhitelist()
-//   //     .accounts({
-//   //       newAccount: destinationTokenAccount,
-//   //       signer: wallet.publicKey,
-//   //     })
-//   //     .instruction();
+//   it('Add account to white list', async () => {
+//     const addAccountToWhiteListInstruction = await hookProgram.methods
+//       .addToWhitelist()
+//       .accounts({
+//         newAccount: destinationTokenAccount,
+//         signer: wallet.publicKey,
+//       })
+//       .instruction();
 
-//   //   const transaction = new Transaction().add(addAccountToWhiteListInstruction);
+//     const transaction = new Transaction().add(addAccountToWhiteListInstruction);
 
-//   //   const txSig = await sendAndConfirmTransaction(connection, transaction, [wallet.payer], { skipPreflight: true });
-//   //   console.log('White Listed:', txSig);
-//   // });
+//     const txSig = await sendAndConfirmTransaction(connection, transaction, [wallet.payer], { skipPreflight: true });
+//     console.log('White Listed:', txSig);
+//   });
 
 //   it('Transfer Hook with Extra Account Meta', async () => {
 //     // 1 tokens

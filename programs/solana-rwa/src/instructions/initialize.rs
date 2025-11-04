@@ -15,6 +15,8 @@ pub fn _initialize(ctx: Context<InitializeMint>, name: String, symbol: String, u
 
   let metadata_program = &ctx.accounts.token_metadata_program.to_account_info();
 
+  let mint_authority = &ctx.accounts.mint_authority;
+
   let extension = [
     ExtensionType:: TransferHook
   ];
@@ -56,21 +58,24 @@ pub fn _initialize(ctx: Context<InitializeMint>, name: String, symbol: String, u
   initialize_mint2(
     initialize_mint_ctx,
     decimals,
-    &signer.key(),
+    &mint_authority.key(),
     None,
-    
-  )?;
-  
 
+  )?;
+
+  let bump = ctx.bumps.mint_authority;
+  let mint_binding = ctx.accounts.mint.key();
+  let signer_seeds:&[&[&[u8]]] = &[&[b"mint-authority",mint_binding.as_ref(), &[bump]]];
+  
   let binding = token_program.to_account_info();
 
   let accounts = CreateV1CpiAccounts {
             metadata: &ctx.accounts.meta_data.to_account_info(),
             master_edition: None,
             mint: (&ctx.accounts.mint.to_account_info(), true),
-            authority: &ctx.accounts.signer.to_account_info(),
+            authority: &ctx.accounts.mint_authority.to_account_info(),
             payer: &ctx.accounts.signer.to_account_info(),
-            update_authority: (&ctx.accounts.signer.to_account_info(), true),
+            update_authority: (&ctx.accounts.mint_authority.to_account_info(), true),
             system_program: &ctx.accounts.system_program.to_account_info(),
             sysvar_instructions: &ctx.accounts.sysvar_account.to_account_info(),
             spl_token_program: Some(&binding),
@@ -93,9 +98,8 @@ pub fn _initialize(ctx: Context<InitializeMint>, name: String, symbol: String, u
             print_supply: Some(PrintSupply::Unlimited),
   };
   
-
-  CreateV1Cpi::new(metadata_program, accounts, args).invoke()?;
-
+  CreateV1Cpi::new(metadata_program, accounts, args).invoke_signed(signer_seeds)?;
+  
   Ok(())
 
 
@@ -121,6 +125,16 @@ pub struct InitializeMint<'info> {
 
   /// CHECK: transfer hook program
   transfer_hook: AccountInfo<'info>,
+
+  /// CHECK: Mint Authority PDA
+  #[account(
+    init,
+    seeds = [b"mint-authority", mint.key().as_ref()],
+    bump,
+    space = 72,
+    payer = signer
+  )]
+  pub mint_authority: AccountInfo<'info>,
 
   token_program: Program<'info, Token2022>,
   system_program: Program<'info, System>,

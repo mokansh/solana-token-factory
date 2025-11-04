@@ -5,15 +5,15 @@ package_manager = "yarn"
 resolution = true
 skip-lint = false
 
-[programs.devnet]
-solana_rwa = "9auTbgtF2PK1Z7vCtmrmjXprzCScAxVBZDCiJRRw97x"
-transfer-hook = "HZMWLxckunJQuAQ6NGq2NHfUrKfBJTFnAjLTG5ycPAys"
+[programs.localnet]
+solana_rwa = "5yDKhoaBXnN1iXNPHwYL6HSHAMDja6HZNxKbfKLpUfcd"
+transfer-hook = "2psFjKzczghxXsuqgHsH6h47am9Dbiurg8vBWGT7oda5"
 
 [registry]
 url = "https://api.apr.dev"
 
 [provider]
-cluster = "devnet"
+cluster = "localnet"
 wallet = "~/.config/solana/id.json"
 
 [scripts]

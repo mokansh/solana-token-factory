@@ -5,7 +5,7 @@ use anchor_spl::{token_2022::{initialize_mint2, spl_token_2022::{extension::Exte
 use mpl_token_metadata::{instructions::{CreateV1Cpi, CreateV1CpiAccounts, CreateV1InstructionArgs}, types::{TokenStandard, PrintSupply}, ID as MetadataID};
 
 
-pub fn _initialize(ctx: Context<InitializeMint>, name: String, symbol: String, uri: String, decimals: u8) -> Result<()> {
+pub fn _initialize(ctx: Context<InitializeMint>, name: String, symbol: String, uri: String, decimals: u8, id: String) -> Result<()> {
 
   let signer = &ctx.accounts.signer;
   let mint = &ctx.accounts.mint;
@@ -99,9 +99,14 @@ pub fn _initialize(ctx: Context<InitializeMint>, name: String, symbol: String, u
   };
   
   CreateV1Cpi::new(metadata_program, accounts, args).invoke_signed(signer_seeds)?;
-  
-  Ok(())
 
+  emit!(MintInitialized {
+      mint: mint.key(),
+      mint_authority: mint_authority.key(),
+      id: id,
+  });
+
+  Ok(())
 
 }
 
@@ -153,4 +158,11 @@ impl anchor_lang::Id for TokenMetaData {
     fn id() -> Pubkey {
         MetadataID
     }
+}
+
+#[event]
+pub struct MintInitialized {
+    pub mint: Pubkey,
+    pub mint_authority: Pubkey,
+    pub id: String,
 }

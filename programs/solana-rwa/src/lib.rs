@@ -11,13 +11,13 @@ pub mod solana_rwa {
 
     use super::*;
 
-    pub fn initialize(ctx: Context<InitializeMint>, name: String, symbol: String, uri: String, decimals: u8) -> Result<()> {
-        _initialize(ctx, name, symbol, uri, decimals)?;
+    pub fn initialize(ctx: Context<InitializeMint>, name: String, symbol: String, uri: String, decimals: u8, id: String) -> Result<()> {
+        _initialize(ctx, name, symbol, uri, decimals, id)?;
         Ok(())
     }
 
-    pub fn mint(ctx: Context<MintContext>, amount: u64) -> Result<()> {
-        _mint(ctx, amount)?;
+    pub fn mint(ctx: Context<MintContext>, amount: u64, id: String) -> Result<()> {
+        _mint(ctx, amount, id)?;
         Ok(())
     }
 
@@ -26,13 +26,13 @@ pub mod solana_rwa {
         Ok(())
     }
 
-    pub fn initialize_whitelist(ctx: Context<InitializeWhiteListAccount>) -> Result<()> {
-        _initialize_white_list_authority(ctx)?;
+    pub fn initialize_whitelist(ctx: Context<InitializeWhiteListAccount>, id: String) -> Result<()> {
+        _initialize_white_list_authority(ctx, id)?;
         Ok(())
     }
 
-    pub fn add_to_whitelist(ctx: Context<AddToWhiteList>) -> Result<()> {
-        _add_to_whitelist(ctx)?;
+    pub fn add_to_whitelist(ctx: Context<AddToWhiteList>, id: String) -> Result<()> {
+        _add_to_whitelist(ctx, id)?;
         Ok(())
     }
 }

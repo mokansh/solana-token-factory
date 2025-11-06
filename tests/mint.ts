@@ -46,10 +46,11 @@ describe("solana-rwa", () => {
 
   const recipient = anchor.web3.Keypair.generate();
 
-   let name = "IOCL";
+  let name = "IOCL";
   let symbol = "IOCL";
-    let uri = "https://api.npoint.io/2d4864fffa9825d11fc4";
-    let decimals = 18;
+  let uri = "https://api.npoint.io/2d4864fffa9825d11fc4";
+  let decimals = 18;
+  let id = "one";
 
 
   console.log("Mint Address:", mint.publicKey.toString());
@@ -70,6 +71,10 @@ describe("solana-rwa", () => {
 
   it("Is initialized!", async () => {
 
+    // programRWA.addEventListener("mintInitialized", (event, slot) => {
+    //   console.log("MintInitialized event:", event);
+    // })
+
     const [metadataPDA, bump] = anchor.web3.PublicKey.findProgramAddressSync(
         [Buffer.from("metadata"), TOKEN_METADATA_PROGRAM_ID.toBuffer(), mint.publicKey.toBuffer()],
         TOKEN_METADATA_PROGRAM_ID
@@ -81,7 +86,7 @@ describe("solana-rwa", () => {
     )
 
     // Add your test here.
-    const tx = await programRWA.methods.initialize(name, symbol, uri, decimals).accounts({
+    const tx = await programRWA.methods.initialize(name, symbol, uri, decimals, id).accounts({
       mint: mint.publicKey,
       signer: signer.publicKey,
       transferHook: hookProgram.programId,
@@ -89,15 +94,22 @@ describe("solana-rwa", () => {
       mintAuthority: mintAuth,
     }).signers([signer.payer, mint])
     .rpc();
+    
+    // Fetch the transaction details
+    const txDetails = await connection.getTransaction(tx, {
+      commitment: "confirmed",
+    });
     console.log("Token Account initialized tx:", tx);
+
   });
 
   it('Initialize white list PDA for mint', async () => {
+  
 
-    const destinationTokenAccount = getAta(mint.publicKey, recipient.publicKey);
+    // const destinationTokenAccount = getAta(mint.publicKey, recipient.publicKey);
 
     const addAccountToWhiteListInstruction = await programRWA.methods
-      .initializeWhitelist()
+      .initializeWhitelist(id)
       .accounts({
         payer: signer.publicKey,
       })
@@ -114,7 +126,7 @@ describe("solana-rwa", () => {
     const destinationTokenAccount = getAta(mint.publicKey, signer.publicKey);
 
     const addAccountToWhiteListInstruction = await programRWA.methods
-      .addToWhitelist()
+      .addToWhitelist(id)
       .accounts({
         newAccount: destinationTokenAccount
       })
@@ -130,13 +142,13 @@ describe("solana-rwa", () => {
 
     const mintAmount = BigInt(100000000000);
 
-    const new_mint = new PublicKey("AFVpB41LYkX3G8MQv22MRc6aJ6qVg4ufB8AFKA2uRKGt")
+    const new_mint = new PublicKey("8RJfhgPUTyzakqp9ZoYV48EWSUdPnf2TUt37gPdEAWeJ")
 
     const tx = await programRWA.methods
-      .mint(new anchor.BN(mintAmount))
+      .mint(new anchor.BN(mintAmount), id)
       .accounts({
         authority: signer.publicKey,
-        mint: mint.publicKey,
+        mint: new_mint,
         recipient: signer.publicKey,
       })
       .signers([signer.payer])
@@ -234,4 +246,25 @@ function getAta(mint: PublicKey, owner: PublicKey) {
     TOKEN_2022_PROGRAM_ID,
     ASSOCIATED_TOKEN_PROGRAM_ID
   );
+}
+
+async function transferSOL(connection, from: anchor.web3.Keypair, to: anchor.web3.PublicKey, amount: number) {
+
+      const transferInstruction = SystemProgram.transfer({
+      fromPubkey: from.publicKey,
+      toPubkey: to,
+      lamports: amount, // Convert transferAmount to lamports
+    });
+
+    // Add the transfer instruction to a new transaction
+    const tx = new Transaction().add(transferInstruction);
+
+    // Send the transaction to the network
+    const transactionSignature = await sendAndConfirmTransaction(
+      connection,
+      tx,
+      [from] // signer
+    );
+
+    console.log("Your transaction signature", transactionSignature);
 }

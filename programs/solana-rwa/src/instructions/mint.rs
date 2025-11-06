@@ -4,7 +4,7 @@ use anchor_spl::{associated_token::AssociatedToken, token_2022::{MintTo, Token20
 
 use crate::WhiteList;
 
-pub fn _mint(ctx: Context<MintContext>, amount: u64) -> Result<()> {
+pub fn _mint(ctx: Context<MintContext>, amount: u64, id: String) -> Result<()> {
 
   if amount == 0 {
     panic! ("Invalid Amount");
@@ -36,6 +36,13 @@ pub fn _mint(ctx: Context<MintContext>, amount: u64) -> Result<()> {
     signer_seeds
   );
   mint_to(mint_ctx, amount)?;
+
+  emit!(TokenMinted {
+      mint: mint.key(),
+      recipient: ctx.accounts.recipient.key(),
+      amount,
+      id,
+  });
 
   Ok(())
 }
@@ -79,9 +86,18 @@ pub struct MintContext<'info> {
         seeds = [b"white_list_account", authority.key().as_ref()],
         bump
     )]
-    pub white_list: Account<'info, WhiteList>,
+  pub white_list: Account<'info, WhiteList>,
 
   pub token_program: Program<'info, Token2022>,
   pub system_program: Program<'info, System>,
   pub associated_token_program: Program<'info, AssociatedToken>,
+}
+
+
+#[event]
+pub struct TokenMinted {
+    pub mint: Pubkey,
+    pub recipient: Pubkey,
+    pub amount: u64,
+    pub id: String,
 }

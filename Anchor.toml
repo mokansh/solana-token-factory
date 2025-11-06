@@ -5,7 +5,7 @@ package_manager = "yarn"
 resolution = true
 skip-lint = false
 
-[programs.localnet]
+[programs.devnet]
 solana_rwa = "5yDKhoaBXnN1iXNPHwYL6HSHAMDja6HZNxKbfKLpUfcd"
 transfer-hook = "2psFjKzczghxXsuqgHsH6h47am9Dbiurg8vBWGT7oda5"
 
@@ -13,7 +13,7 @@ transfer-hook = "2psFjKzczghxXsuqgHsH6h47am9Dbiurg8vBWGT7oda5"
 url = "https://api.apr.dev"
 
 [provider]
-cluster = "localnet"
+cluster = "devnet"
 wallet = "~/.config/solana/id.json"
 
 [scripts]
